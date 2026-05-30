@@ -1,7 +1,7 @@
 {
-  "name": "portless",
-  "version": "0.13.1",
-  "description": "Replace port numbers with stable, named .localhost URLs. For humans and agents.",
+  "name": "@abumalick/portless",
+  "version": "0.13.2-multi-tld.0",
+  "description": "Fork of portless with multi-label TLD support (e.g. --tld dev.example.com). Tracks upstream vercel-labs/portless. See https://github.com/vercel-labs/portless/pull/277 for the upstream patch this fork carries.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -46,11 +46,14 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vercel-labs/portless.git"
+    "url": "https://github.com/abumalick/portless.git"
   },
-  "homepage": "https://portless.sh",
+  "homepage": "https://github.com/abumalick/portless",
   "bugs": {
-    "url": "https://github.com/vercel-labs/portless/issues"
+    "url": "https://github.com/abumalick/portless/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "devDependencies": {
     "@types/node": "^24.12.4",
