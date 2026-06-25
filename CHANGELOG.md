@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.15.0-multi-tld.1 (@abumalick/portless fork)
+
+### ⚠️ BREAKING CHANGES
+
+- **Worktree hostnames are now a single label `<name>-<branch>`.** In a linked
+  git worktree, the branch is appended to the base name as one DNS label
+  (`myapp-fix-ui.localhost`) instead of being prepended as a separate subdomain
+  (`fix-ui.myapp.localhost`). The old subdomain-of-subdomain pattern is dropped
+  entirely — there is no flag to restore it. Downstream Caddy/proxy configs that
+  relied on nested `*.<name>.<tld>` wildcards must switch to the top-level
+  `*.<tld>` wildcard, which now covers every worktree with a single certificate.
+  `portless alias` (explicit static names) is unaffected.
+
 ## 0.15.0
 
 <!-- release:start -->

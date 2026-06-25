@@ -43,6 +43,37 @@ export function sanitizeForHostname(name: string): string {
 }
 
 // ---------------------------------------------------------------------------
+// Worktree hostname composition
+// ---------------------------------------------------------------------------
+
+/**
+ * Compose a worktree's hostname from a base name and an optional worktree
+ * prefix (the branch). The prefix is appended to the base name as a single
+ * dash-joined DNS label, name first — e.g. ("kp", "feature") → "kp-feature".
+ * With no prefix (the main checkout) the base name is returned unchanged.
+ *
+ * The branch suffix turns the final label into one DNS label, so the 63-char
+ * limit is enforced on the WHOLE combined string (hash-suffixed on overflow),
+ * not on the parts.
+ */
+export function composeWorktreeName(baseName: string, prefix?: string | null): string {
+  if (!prefix) return baseName;
+  return truncateLabel(`${baseName}-${prefix}`);
+}
+
+/**
+ * Inverse of {@link composeWorktreeName}: recover the base name from a composed
+ * hostname by stripping the trailing `-<prefix>`. If truncation rewrote the
+ * combined label (so it no longer ends with `-<prefix>`), the full name is
+ * returned unchanged as a best-effort fallback.
+ */
+export function decomposeWorktreeName(fullName: string, prefix?: string | null): string {
+  if (!prefix) return fullName;
+  const suffix = `-${prefix}`;
+  return fullName.endsWith(suffix) ? fullName.slice(0, -suffix.length) : fullName;
+}
+
+// ---------------------------------------------------------------------------
 // Project name inference
 // ---------------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 {
   "name": "@abumalick/portless",
-  "version": "0.15.0-multi-tld.0",
+  "version": "0.15.0-multi-tld.1",
   "description": "Fork of portless with multi-label TLD support (e.g. --tld dev.example.com). Tracks upstream vercel-labs/portless. See https://github.com/vercel-labs/portless/pull/277 for the upstream patch this fork carries.",
   "type": "module",
   "main": "./dist/index.js",

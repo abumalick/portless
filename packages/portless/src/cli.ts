@@ -39,6 +39,8 @@ import {
   detectWorktreePrefix,
   truncateLabel,
   sanitizeForHostname,
+  composeWorktreeName,
+  decomposeWorktreeName,
 } from "./auto.js";
 import {
   buildProxyStartConfig,
@@ -1115,7 +1117,7 @@ async function runApp(
     console.log(chalk.gray(`-- ${hostname} (auto-resolves to 127.0.0.1)`));
   }
   if (autoInfo) {
-    const baseName = autoInfo.prefix ? name.slice(autoInfo.prefix.length + 1) : name;
+    const baseName = decomposeWorktreeName(name, autoInfo.prefix);
     console.log(chalk.gray(`-- Name "${baseName}" (from ${autoInfo.nameSource})`));
     if (autoInfo.prefix) {
       console.log(chalk.gray(`-- Prefix "${autoInfo.prefix}" (from ${autoInfo.prefixSource})`));
@@ -1462,9 +1464,9 @@ ${colors.bold("Name inference (in order):")}
   3. Git repo root directory name
   4. Current directory basename
 
-  Use --name to override the inferred name while keeping worktree prefixes.
-  In git worktrees, the branch name is prepended as a subdomain prefix
-  (e.g. feature-auth.myapp.localhost).
+  Use --name to override the inferred name while keeping the worktree suffix.
+  In git worktrees, the branch name is appended to the base name as a single
+  label (e.g. myapp-feature-auth.localhost).
 
 ${colors.bold("Examples:")}
   portless run                        # Run dev script through proxy
@@ -2065,7 +2067,7 @@ ${colors.bold("Examples:")}
 
   const name = positional[0];
   const worktree = skipWorktree ? null : detectWorktreePrefix();
-  const effectiveName = worktree ? `${worktree.prefix}.${name}` : name;
+  const effectiveName = composeWorktreeName(name, worktree?.prefix);
 
   const { port, tls, tld } = await discoverState();
   const hostname = parseHostname(effectiveName, tld);
@@ -3258,7 +3260,7 @@ async function handleDefaultSingle(
   }
 
   const worktree = detectWorktreePrefix(cwd);
-  const effectiveName = worktree ? `${worktree.prefix}.${baseName}` : baseName;
+  const effectiveName = composeWorktreeName(baseName, worktree?.prefix);
 
   const { dir, port, tls, tld, lanMode, lanIp } = await discoverState();
   const store = new RouteStore(dir, {
@@ -3859,7 +3861,7 @@ async function handleRunMode(args: string[], globalScript?: string): Promise<voi
   }
 
   const worktree = detectWorktreePrefix();
-  const effectiveName = worktree ? `${worktree.prefix}.${baseName}` : baseName;
+  const effectiveName = composeWorktreeName(baseName, worktree?.prefix);
 
   const { dir, port, tls, tld, lanMode, lanIp } = await discoverState();
   const store = new RouteStore(dir, {

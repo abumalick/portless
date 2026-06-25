@@ -84,7 +84,7 @@ Without an `apps` map, hostnames follow the `<package>.<project>.localhost` conv
 
 | Field     | Type    | Default  | Description                                               |
 | --------- | ------- | -------- | --------------------------------------------------------- |
-| `name`    | string  | inferred | Base app name. Worktree prefix still applies.             |
+| `name`    | string  | inferred | Base app name. Worktree `-<branch>` suffix still applies. |
 | `script`  | string  | `"dev"`  | Name of a `package.json` script to run.                   |
 | `appPort` | number  | auto     | Fixed port for the child process.                         |
 | `proxy`   | boolean | auto     | Whether to route through the proxy. Auto-detected.        |
@@ -180,23 +180,25 @@ By default, only explicitly registered subdomains are routed (strict mode). Use 
 
 ## Git Worktrees
 
-`portless run` automatically detects git worktrees. In a linked worktree, the branch name is prepended as a subdomain so each worktree gets its own URL without any config changes:
+`portless run` automatically detects git worktrees. In a linked worktree, the branch name is appended to the base name as a single hostname label (`<name>-<branch>`) so each worktree gets its own URL without any config changes:
 
 ```bash
-# Main worktree (no prefix)
+# Main worktree (no suffix)
 portless run next dev   # -> https://myapp.localhost
 
 # Linked worktree on branch "fix-ui"
-portless run next dev   # -> https://fix-ui.myapp.localhost
+portless run next dev   # -> https://myapp-fix-ui.localhost
 ```
 
-Use `--name` to override the inferred base name while keeping the worktree prefix:
+Use `--name` to override the inferred base name while keeping the worktree suffix:
 
 ```bash
-portless run --name myapp next dev   # -> https://fix-ui.myapp.localhost
+portless run --name myapp next dev   # -> https://myapp-fix-ui.localhost
 ```
 
-Put `portless run` in your `package.json` once and it works everywhere. The main checkout uses the plain name, each worktree gets a unique subdomain. No collisions, no `--force`.
+Put `portless run` in your `package.json` once and it works everywhere. The main checkout uses the plain name, each worktree gets a unique `<name>-<branch>` label. No collisions, no `--force`.
+
+Because each worktree URL is now a single label under the TLD, a single top-level wildcard (`*.localhost`, or `*.<your-tld>`) covers every worktree — no nested `*.<name>.<tld>` wildcards or multi-level certificates required.
 
 ## Custom TLD
 

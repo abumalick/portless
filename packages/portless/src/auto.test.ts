@@ -8,6 +8,8 @@ import {
   truncateLabel,
   inferProjectName,
   detectWorktreePrefix,
+  composeWorktreeName,
+  decomposeWorktreeName,
 } from "./auto.js";
 
 // ---------------------------------------------------------------------------
@@ -456,5 +458,68 @@ describe("detectWorktreePrefix (git CLI path)", { timeout: 15_000 }, () => {
     expect(result).not.toBeNull();
     expect(result!.prefix.length).toBeLessThanOrEqual(63);
     expect(result!.source).toBe("git branch");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// composeWorktreeName / decomposeWorktreeName
+// ---------------------------------------------------------------------------
+
+describe("composeWorktreeName", () => {
+  it("returns the base name unchanged for a main checkout (no prefix)", () => {
+    expect(composeWorktreeName("kp")).toBe("kp");
+    expect(composeWorktreeName("kp", undefined)).toBe("kp");
+    expect(composeWorktreeName("kp", null)).toBe("kp");
+    expect(composeWorktreeName("kp", "")).toBe("kp");
+  });
+
+  it("dash-joins the prefix onto the base name, name first", () => {
+    expect(composeWorktreeName("kp", "feature")).toBe("kp-feature");
+    expect(composeWorktreeName("myapp", "feature-auth")).toBe("myapp-feature-auth");
+  });
+
+  it("produces ONE single label (no dots) for single-label base names", () => {
+    expect(composeWorktreeName("myapp", "feature")).not.toContain(".");
+  });
+
+  it("truncates the WHOLE combined label to 63 chars with a hash suffix", () => {
+    const result = composeWorktreeName("a".repeat(50), "b".repeat(50));
+    expect(result.length).toBeLessThanOrEqual(63);
+    expect(result).toMatch(/-[a-f0-9]{6}$/);
+  });
+
+  it("does not truncate a combined label that fits within 63 chars", () => {
+    expect(composeWorktreeName("a".repeat(30), "b".repeat(30))).toBe(
+      `${"a".repeat(30)}-${"b".repeat(30)}`
+    );
+  });
+});
+
+describe("decomposeWorktreeName", () => {
+  it("returns the full name unchanged when there is no prefix", () => {
+    expect(decomposeWorktreeName("kp")).toBe("kp");
+    expect(decomposeWorktreeName("kp", undefined)).toBe("kp");
+    expect(decomposeWorktreeName("kp", "")).toBe("kp");
+  });
+
+  it("strips the trailing -<prefix> to recover the base name", () => {
+    expect(decomposeWorktreeName("kp-feature", "feature")).toBe("kp");
+    expect(decomposeWorktreeName("myapp-feature-auth", "feature-auth")).toBe("myapp");
+  });
+
+  it("falls back to the full name when it does not end with -<prefix>", () => {
+    // Truncation changed the combined label, so the suffix is gone.
+    const composed = composeWorktreeName("a".repeat(50), "b".repeat(50));
+    expect(decomposeWorktreeName(composed, "b".repeat(50))).toBe(composed);
+  });
+
+  it("round-trips decompose(compose(base, prefix)) === base for fitting labels", () => {
+    for (const [base, prefix] of [
+      ["kp", "feature"],
+      ["myapp", "fix-ui"],
+      ["backend", "feature-auth"],
+    ] as const) {
+      expect(decomposeWorktreeName(composeWorktreeName(base, prefix), prefix)).toBe(base);
+    }
   });
 });
